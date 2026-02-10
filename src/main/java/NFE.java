@@ -10,6 +10,8 @@ import org.apache.pdfbox.util.PDFTextStripper;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import util.*;
 import util.Dialog;
 
@@ -21,6 +23,7 @@ import java.nio.file.StandardCopyOption;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.util.List;
 import java.util.*;
 
@@ -140,7 +143,7 @@ public class NFE {
             });
 
             clickThread.start();
-            Thread.sleep(1000);
+            Thread.sleep(7000);
             Robot acessaSite = new Robot();
             Scanner arqPrincipal = new Scanner(new FileReader(CAMINHO_ROBO + "\\certificado.ini")).useDelimiter("#|\n|\r\n");
 
@@ -180,11 +183,11 @@ public class NFE {
 
             driver.findElement(By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen > a")).click();
             Thread.sleep(500);
-            driver.findElement(By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen > a")).click();
             WebElement ulElement = driver.findElement(
                     By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen .chosen-results")
             );
             List<WebElement> opcoes = ulElement.findElements(By.tagName("li"));
+            Thread.sleep(1500);
 
             for (WebElement opcao : opcoes) {
                 String texto = opcao.getText().trim();
@@ -246,6 +249,7 @@ public class NFE {
 
             driver.findElement(By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > a")).click();
             driver.findElement(By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > div > input[type=text]")).sendKeys("102040000");
+            Thread.sleep(1500);
             if(foiEncontradoElementos(driver,By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > ul > li"),10)){
                 WebElement elemento = driver.findElement(By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > ul > li"));
                 String cidade = elemento.getText();
@@ -259,6 +263,16 @@ public class NFE {
         apertaBotaoAvancar();
         if(verificarErro()) return false;
         return true;
+    }
+
+    public static boolean elementoEClicavel(By locator){
+        try{
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(3));
+            wait.until(ExpectedConditions.elementToBeClickable(locator));
+            return true;
+        }catch(TimeoutException e){
+            return false;
+        }
     }
 
     private static boolean preecherDadosValores(String valor, String aliquota,String aliquotaSimplesNacional) throws InterruptedException {
@@ -298,15 +312,28 @@ public class NFE {
             driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_SituacaoTributaria_chosen > a > span")).click();
             Thread.sleep(500);
             driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_SituacaoTributaria_chosen > a > span")).click();
+            Thread.sleep(500);
+            driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_SituacaoTributaria_chosen > div > div > input[type=text]")).sendKeys("Operação sem Incidência da Contribuição");
+            Thread.sleep(1500);
 
+            System.out.println("Escolhendo Situação Tributária do PIS/COFINS");
             WebElement ulElement = driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_SituacaoTributaria_chosen > div > ul"));
-
+            Thread.sleep(1500);
             List<WebElement> opcoes = ulElement.findElements(By.tagName("li"));
-            for (WebElement opcao : opcoes) {
-                String texto = opcao.getText().trim();
-                if (texto.equals("Operação sem Incidência da Contribuição")) {
-                    opcao.click();
-                    break;
+            opcoes.get(0).click();
+            Thread.sleep(1000);
+            System.out.println("Escolhendo Tipo de retenção do PIS/COFINS/CSLL");
+            if(elementoEClicavel(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen"))){
+                driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen")).click();
+                Thread.sleep(1000);
+                WebElement ulElement2 = driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen > div > ul"));
+                List<WebElement> opcoes2 = ulElement2.findElements(By.tagName("li"));
+                for(WebElement opcao : opcoes2){
+                    String texto = opcao.getText().trim();
+                    if(texto.equals("PIS/COFINS/CSLL Não Retidos")){
+                        opcao.click();
+                        break;
+                    }
                 }
             }
             driver.findElement(By.cssSelector("#ValorTributos_AliquotaSN")).clear();
