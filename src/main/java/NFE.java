@@ -4,6 +4,7 @@
  */
 
 import java.math.BigDecimal;
+
 import controller.Controller;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.util.PDFTextStripper;
@@ -129,7 +130,7 @@ public class NFE {
 
     private static boolean login() throws InterruptedException, AWTException, FileNotFoundException {
         driver.navigate().to(caminho_site);
-        if(foiEncontradoElementos(driver,By.cssSelector("body > section > div > div > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div > a"))){
+        if (foiEncontradoElementos(driver, By.cssSelector("body > section > div > div > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div > a"))) {
             Thread.sleep(2000);
             Thread clickThread = new Thread(() -> {
                 try {
@@ -161,31 +162,33 @@ public class NFE {
             acessaSite.keyPress(KeyEvent.VK_ENTER);
             acessaSite.delay(500);
             acessaSite.keyRelease(KeyEvent.VK_ENTER);
-            if(foiEncontradoElementos(driver,By.cssSelector("body > nav.navbar.navbar-default.navbar-static-top > div"),15)){
+            if (foiEncontradoElementos(driver, By.cssSelector("body > nav.navbar.navbar-default.navbar-static-top > div"), 15)) {
                 System.out.println("Login realizado com sucesso");
                 return true;
             }
         }
-     return false;
+        return false;
     }
 
     private static boolean preecherDadosPessoas(String dataServiço, String cnpj) throws InterruptedException {
 
-        if (foiEncontradoElementos(driver,By.cssSelector("#DataCompetencia"))){
+        if (foiEncontradoElementos(driver, By.cssSelector("#DataCompetencia"))) {
             driver.findElement(By.cssSelector("#DataCompetencia")).sendKeys(dataServiço);
             Thread.sleep(500);
             driver.findElement(By.cssSelector("body > div.container.container-body > form > div.pnlCollapse.semi-aberto.emitente > h2")).click();
 
-            if(verificarErro()){
+            if (verificarErro()) {
                 System.out.println("Data de serviço não encontrada");
                 return false;
             }
 
-            driver.findElement(By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen > a")).click();
+            WebElement elemento = driver.findElement(By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen > a"));
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            js.executeScript("arguments[0].scrollIntoView({block: 'center'});", elemento);
             Thread.sleep(500);
-            WebElement ulElement = driver.findElement(
-                    By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen .chosen-results")
-            );
+            elemento.click();
+            Thread.sleep(500);
+            WebElement ulElement = driver.findElement(By.cssSelector("#SimplesNacional_RegimeApuracaoTributosSN_chosen .chosen-results"));
             List<WebElement> opcoes = ulElement.findElements(By.tagName("li"));
             Thread.sleep(1500);
 
@@ -203,7 +206,7 @@ public class NFE {
             Thread.sleep(500);
             driver.findElement(By.cssSelector("#btn_Tomador_Inscricao_pesquisar")).click();
 
-            if(verificarErro()){
+            if (verificarErro()) {
                 System.out.println("CNPJ não encontrado");
                 return false;
             }
@@ -211,32 +214,32 @@ public class NFE {
         } else return false;
 
         apertaBotaoAvancar();
-        if(verificarErro()) return false;
+        if (verificarErro()) return false;
         return true;
     }
 
     private static boolean preencherDadosServico(String descricao) throws InterruptedException {
 
-        if(foiEncontradoElementos(driver,By.cssSelector("#pnlLocalPrestacao > div > div > div.col-md-7 > div > span.select2.select2-container.select2-container--default > span.selection > span")))
-        {
+        if (foiEncontradoElementos(driver, By.cssSelector("#pnlLocalPrestacao > div > div > div.col-md-7 > div > span.select2.select2-container.select2-container--default > span.selection > span"))) {
             driver.findElement(By.cssSelector("#pnlLocalPrestacao > div > div > div.col-md-7 > div > span.select2.select2-container.select2-container--default > span.selection > span")).click();
+            Thread.sleep(500);
             driver.findElement(By.cssSelector("body > span > span > span.select2-search.select2-search--dropdown > input")).sendKeys("Belo Horizonte");
-            if(foiEncontradoElementos(driver,By.cssSelector("#select2-LocalPrestacao_CodigoMunicipioPrestacao-results > li"),10)){
+            if (foiEncontradoElementos(driver, By.cssSelector("#select2-LocalPrestacao_CodigoMunicipioPrestacao-results > li"), 10)) {
                 WebElement elemento = driver.findElement(By.cssSelector("#select2-LocalPrestacao_CodigoMunicipioPrestacao-results > li"));
                 String cidade = elemento.getText();
-                if(cidade.equals("Belo Horizonte/MG")){
+                if (cidade.equals("Belo Horizonte/MG")) {
                     elemento.click();
-                }else return false;
+                } else return false;
             }
 
             driver.findElement(By.cssSelector("#pnlServicoPrestado > div > div:nth-child(1) > div > div > span.select2.select2-container.select2-container--default > span.selection > span")).click();
             driver.findElement(By.cssSelector("body > span > span > span.select2-search.select2-search--dropdown > input")).sendKeys("33.01.01");
-            if(foiEncontradoElementos(driver,By.cssSelector("#select2-ServicoPrestado_CodigoTributacaoNacional-results > li"),10)){
+            if (foiEncontradoElementos(driver, By.cssSelector("#select2-ServicoPrestado_CodigoTributacaoNacional-results > li"), 10)) {
                 WebElement elemento2 = driver.findElement(By.cssSelector("#select2-ServicoPrestado_CodigoTributacaoNacional-results > li"));
                 String cidade = elemento2.getText();
-                if(cidade.contains("33.01.01")){
+                if (cidade.contains("33.01.01")) {
                     elemento2.click();
-                }else return false;
+                } else return false;
             }
             Thread.sleep(1000);
             driver.findElement(By.cssSelector("#ServicoPrestado_CodigoComplementarMunicipal_chosen > a")).click();
@@ -250,40 +253,40 @@ public class NFE {
             driver.findElement(By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > a")).click();
             driver.findElement(By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > div > input[type=text]")).sendKeys("102040000");
             Thread.sleep(1500);
-            if(foiEncontradoElementos(driver,By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > ul > li"),10)){
+            if (foiEncontradoElementos(driver, By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > ul > li"), 10)) {
                 WebElement elemento = driver.findElement(By.cssSelector("#ServicoPrestado_CodigoNBS_chosen > div > ul > li"));
                 String cidade = elemento.getText();
-                if(cidade.contains("102040000")){
+                if (cidade.contains("102040000")) {
                     elemento.click();
-                }else return false;
+                } else return false;
             }
 
-        }else return false;
+        } else return false;
 
         apertaBotaoAvancar();
-        if(verificarErro()) return false;
+        if (verificarErro()) return false;
         return true;
     }
 
-    public static boolean elementoEClicavel(By locator){
-        try{
+    public static boolean elementoEClicavel(By locator) {
+        try {
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(3));
             wait.until(ExpectedConditions.elementToBeClickable(locator));
             return true;
-        }catch(TimeoutException e){
+        } catch (TimeoutException e) {
             return false;
         }
     }
 
-    private static boolean preecherDadosValores(String valor, String aliquota,String aliquotaSimplesNacional) throws InterruptedException {
+    private static boolean preecherDadosValores(String valor, String aliquota, String aliquotaSimplesNacional) throws InterruptedException {
 
-        if(aliquota != null){
+        if (aliquota != null) {
             BigDecimal valor2 = new BigDecimal(aliquota.replace(",", "."));
 
             NumberFormat nf = NumberFormat.getNumberInstance(new Locale("pt", "BR"));
             nf.setMinimumFractionDigits(2);
             nf.setMaximumFractionDigits(2);
-            aliquota =nf.format(valor2);
+            aliquota = nf.format(valor2);
         }
         double valorDouble = Double.parseDouble(valor);
         DecimalFormat df = new DecimalFormat("#,##0.00");
@@ -293,19 +296,19 @@ public class NFE {
         df.setDecimalFormatSymbols(dfs);
         String valorFormatado = df.format(valorDouble);
 
-        if(foiEncontradoElementos(driver,By.cssSelector("#Valores_ValorServico"),10)){
+        if (foiEncontradoElementos(driver, By.cssSelector("#Valores_ValorServico"), 10)) {
             driver.findElement(By.cssSelector("#Valores_ValorServico")).click();
             driver.findElement(By.cssSelector("#Valores_ValorServico")).sendKeys(valorFormatado);
             Thread.sleep(1000);
 
-            if(aliquota!= null){
+            if (aliquota != null) {
                 System.out.println("Clicando em sim...");
                 driver.findElement(By.cssSelector("#pnlOperacaoTributavel > div:nth-child(5) > div.radio-options > div:nth-child(2) > div > label > span > i")).click();
                 Thread.sleep(1000);
                 driver.findElement(By.cssSelector("#pnlRetencao > div.form-group.form-group-lg > div > div:nth-child(1) > div > label > span > i")).click();
                 Thread.sleep(500);
                 driver.findElement(By.cssSelector("#ISSQN_AliquotaInformada")).sendKeys(aliquota);
-            }else{
+            } else {
                 System.out.println("Clicando em não...");
                 driver.findElement(By.cssSelector("#pnlOperacaoTributavel > div:nth-child(5) > div.radio-options > div.inline-block > div > label > span")).click();
             }
@@ -323,14 +326,14 @@ public class NFE {
             opcoes.get(0).click();
             Thread.sleep(1000);
             System.out.println("Escolhendo Tipo de retenção do PIS/COFINS/CSLL");
-            if(elementoEClicavel(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen"))){
+            if (elementoEClicavel(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen"))) {
                 driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen")).click();
                 Thread.sleep(1000);
                 WebElement ulElement2 = driver.findElement(By.cssSelector("#TributacaoFederal_PISCofins_TipoRetencao_chosen > div > ul"));
                 List<WebElement> opcoes2 = ulElement2.findElements(By.tagName("li"));
-                for(WebElement opcao : opcoes2){
+                for (WebElement opcao : opcoes2) {
                     String texto = opcao.getText().trim();
-                    if(texto.equals("PIS/COFINS/CSLL Não Retidos")){
+                    if (texto.equals("PIS/COFINS/CSLL Não Retidos")) {
                         opcao.click();
                         break;
                     }
@@ -340,25 +343,25 @@ public class NFE {
             driver.findElement(By.cssSelector("#ValorTributos_AliquotaSN")).sendKeys(aliquotaSimplesNacional);
             Thread.sleep(1000);
 
-        }else return false;
+        } else return false;
 
         apertaBotaoAvancar();
-        if(verificarErro()) return false;
+        if (verificarErro()) return false;
         return true;
     }
 
-    private static void apertaBotaoAvancar(){
-        if(foiEncontradoElementos(driver,By.cssSelector("body > div.container.container-body > form > div.comandos > button"),10)){
+    private static void apertaBotaoAvancar() {
+        if (foiEncontradoElementos(driver, By.cssSelector("body > div.container.container-body > form > div.comandos > button"), 10)) {
             driver.findElement(By.cssSelector("body > div.container.container-body > form > div.comandos > button")).click();
         }
     }
 
-    private static boolean verificarErro(){
-        if(foiEncontradoElementos(driver,By.cssSelector("div[id^='jconfirm-box'] > div"),3)){
+    private static boolean verificarErro() {
+        if (foiEncontradoElementos(driver, By.cssSelector("div[id^='jconfirm-box'] > div"), 3)) {
             System.out.println("Data de serviço não encontrada");
             return true;
         }
-        if(foiEncontradoElementos(driver,By.cssSelector("body > div.container.container-body > div.alert-warning.alert"),3)){
+        if (foiEncontradoElementos(driver, By.cssSelector("body > div.container.container-body > div.alert-warning.alert"), 3)) {
             System.out.println("Erro de preechimento de informações");
             return true;
         }
@@ -397,22 +400,22 @@ public class NFE {
     }
 
     private static void baixarArquivo(String cssSelector) throws InterruptedException {
-        if(foiEncontradoElementos(driver,By.cssSelector(cssSelector))){
+        if (foiEncontradoElementos(driver, By.cssSelector(cssSelector))) {
             driver.findElement(By.cssSelector(cssSelector)).click();
             Thread.sleep(10000);
         }
     }
 
-    public static boolean baixarExtrato(String caminhoArquivo, String cssSelector ) throws InterruptedException {
+    public static boolean baixarExtrato(String caminhoArquivo, String cssSelector) throws InterruptedException {
 
-            baixarArquivo(cssSelector);
-            Thread.sleep(5000);
+        baixarArquivo(cssSelector);
+        Thread.sleep(5000);
 
-            if (new File(caminhoArquivo).exists()) {
-                System.out.println("Arquivo " + caminhoArquivo + " Baixado com sucesso.");
-                Thread.sleep(1000);
-                return true;
-            }
+        if (new File(caminhoArquivo).exists()) {
+            System.out.println("Arquivo " + caminhoArquivo + " Baixado com sucesso.");
+            Thread.sleep(1000);
+            return true;
+        }
 
         Thread.sleep(1000);
         return false;
@@ -420,47 +423,47 @@ public class NFE {
 
     private static void fazerEmissao() throws InterruptedException, IOException {
 
-        for(String demonstrativo : listaConsultaNFeDemonst.keySet()){
+        for (String demonstrativo : listaConsultaNFeDemonst.keySet()) {
             driver.navigate().to("https://www.nfse.gov.br/EmissorNacional/DPS/Pessoas");
 
             List<String> dados = new ArrayList<>();
-           String dataServiço = listaConsultaNFeDemonst.get(demonstrativo).get(0);
-           String cnpj = listaConsultaNFeDemonst.get(demonstrativo).get(1);
+            String dataServiço = listaConsultaNFeDemonst.get(demonstrativo).get(0);
+            String cnpj = listaConsultaNFeDemonst.get(demonstrativo).get(1);
             String discriminacao = listaConsultaNFeDemonst.get(demonstrativo).get(2);
             String valor = listaConsultaNFeDemonst.get(demonstrativo).get(3);
             String issqnAliquota = listaConsultaNFeDemonst.get(demonstrativo).get(4);
             String aliquotaSimplesNacional = listaConsultaNFeDemonst.get(demonstrativo).get(5);
 
-            if(!preecherDadosPessoas(dataServiço,cnpj)){
+            if (!preecherDadosPessoas(dataServiço, cnpj)) {
                 System.out.println("Não conseguiu preencher dados da primeira parte");
                 continue;
             }
 
-            if(!preencherDadosServico(discriminacao)){
+            if (!preencherDadosServico(discriminacao)) {
                 System.out.println("Não conseguiu preencher dados da segunda parte");
                 continue;
             }
 
-            if(!preecherDadosValores(valor,issqnAliquota,aliquotaSimplesNacional)){
+            if (!preecherDadosValores(valor, issqnAliquota, aliquotaSimplesNacional)) {
                 System.out.println("Não conseguiu preencher dados da terceira parte");
                 continue;
             }
 
-            if(foiEncontradoElementos(driver,By.cssSelector("#btnProsseguir"))){
+            if (foiEncontradoElementos(driver, By.cssSelector("#btnProsseguir"))) {
                 driver.findElement(By.cssSelector("#btnProsseguir")).click();
             }
-            if(foiEncontradoElementos(driver,By.cssSelector("body > div.container.container-body > div.alert-warning.alert"),3)){
+            if (foiEncontradoElementos(driver, By.cssSelector("body > div.container.container-body > div.alert-warning.alert"), 3)) {
                 System.out.println("Erro ao emitir nota: Informação faltante ou errada");
                 continue;
             }
 
-            if(foiEncontradoElementos(driver,By.cssSelector("body > div.container.container-body > div.pnlCollapse > div > dl > dd:nth-child(2)"),10)){
+            if (foiEncontradoElementos(driver, By.cssSelector("body > div.container.container-body > div.pnlCollapse > div > dl > dd:nth-child(2)"), 10)) {
 
                 String chave = driver.findElement(By.cssSelector("body > div.container.container-body > div.pnlCollapse > div > dl > dd:nth-child(2)")).getText().trim();
-                String caminhoPDF_NFE = CAMINHO_ROBO + "//" +  chave + ".pdf";
+                String caminhoPDF_NFE = CAMINHO_ROBO + "//" + chave + ".pdf";
                 String caminhoXML_NFE = CAMINHO_ROBO + "//" + chave + ".xml";
 
-                if(!baixarExtrato(caminhoPDF_NFE,"#btnDownloadDANFSE")){
+                if (!baixarExtrato(caminhoPDF_NFE, "#btnDownloadDANFSE")) {
                     System.out.println("Erro ao baixar PDF");
                     continue;
                 }
@@ -473,25 +476,25 @@ public class NFE {
                 String numeroNfs = extrairValor(texto, "Número da NFS-e");
                 String numeroDps = extrairValor(texto, "Número da DPS");
 
-                caminhoPDF_NFE = CAMINHO_ROBO + "//NFE-PDF-" + numeroDps + "-" +  numeroNfs+ ".pdf";
+                caminhoPDF_NFE = CAMINHO_ROBO + "//NFE-PDF-" + numeroDps + "-" + numeroNfs + ".pdf";
                 renomearDownload(caminhoPDF_NFE);
 
 
-                if(!baixarExtrato(caminhoXML_NFE,"#btnDownloadXml")){
+                if (!baixarExtrato(caminhoXML_NFE, "#btnDownloadXml")) {
                     System.out.println("Erro ao baixar XML");
                     continue;
                 }
 
-                caminhoXML_NFE = CAMINHO_ROBO +  "//NFE-XML-" + numeroDps + "-" + numeroNfs + ".xml";
+                caminhoXML_NFE = CAMINHO_ROBO + "//NFE-XML-" + numeroDps + "-" + numeroNfs + ".xml";
                 renomearDownload(caminhoXML_NFE);
 
                 dados.add(numeroNfs);
                 dados.add(numeroDps);
                 dados.add(caminhoPDF_NFE);
                 dados.add(caminhoXML_NFE);
-                listaDadosNFeAtualizada.put(demonstrativo,dados);
+                listaDadosNFeAtualizada.put(demonstrativo, dados);
 
-            }else{
+            } else {
                 System.out.println("Pagina de emissão não carregou");
             }
         }
@@ -512,11 +515,11 @@ public class NFE {
     private static void logoff() throws InterruptedException {
         driver.navigate().to("https://www.nfse.gov.br/EmissorNacional/Dashboard");
         System.out.println("Tentando deslogar...");
-        if(foiEncontradoElementos(driver,By.cssSelector("#navbar > ul > li.dropdown.perfil > a > div"))){
+        if (foiEncontradoElementos(driver, By.cssSelector("#navbar > ul > li.dropdown.perfil > a > div"))) {
             driver.findElement(By.cssSelector("#navbar > ul > li.dropdown.perfil > a > div")).click();
             Thread.sleep(500);
             driver.findElement(By.cssSelector("#navbar > ul > li.dropdown.perfil > ul > li:nth-child(2) > a")).click();
-            if(foiEncontradoElementos(driver,By.cssSelector("body > section > div > div > div.login-box-header > h1"),10)){
+            if (foiEncontradoElementos(driver, By.cssSelector("body > section > div > div > div.login-box-header > h1"), 10)) {
                 System.out.println("Deslogado com sucesso");
             }
         }
@@ -544,7 +547,7 @@ public class NFE {
                 mostrarProcesso(nrNFE, demonstrativo, false, null, dadosInseridos);
 
                 if (dadosInseridos) {
-                    dadosAtualizados.put(demonstrativo,listaDados);
+                    dadosAtualizados.put(demonstrativo, listaDados);
                 } else {
                     System.out.println("ERRO AO ATUALIZAR DADOS DA NFE: " + demonstrativo);
                     dadosAtualizados.put(demonstrativo, Arrays.asList("Erro ao atualizar elaboração da NFE " + demonstrativo));
@@ -559,10 +562,10 @@ public class NFE {
     public static void atualizarAutomacaoLog(int idAutomacao, int idTarefa, Date dataInicio, Date dataFim, Date dataMaquina) throws InterruptedException {
         String dtInicio = "";
         String dtFim = "";
-        if(dataInicio != null){
+        if (dataInicio != null) {
             dtInicio = dateTimeToString(dataInicio);
         }
-        if(dataFim != null){
+        if (dataFim != null) {
             dtFim = dateTimeToString(dataFim);
         }
         String dtMaquina = dateTimeToString(dataMaquina);
@@ -586,7 +589,7 @@ public class NFE {
     public static void elaborarNFE() throws InterruptedException, AWTException, IOException {
 
         try {
-            if(inicializarConexao()){
+            if (inicializarConexao()) {
                 atualizarAutomacaoLog(244, 282, dataInicio, dataFim, dataMaquina);
                 desconectarBD();
             }
@@ -597,7 +600,7 @@ public class NFE {
             }
             dataInicio = new Date();
 
-            if(inicializarConexao()){
+            if (inicializarConexao()) {
                 atualizarAutomacaoLog(244, 282, dataInicio, dataFim, dataMaquina);
                 desconectarBD();
             }
@@ -611,7 +614,7 @@ public class NFE {
                 }
 
             }
-        }catch (Exception e) {
+        } catch (Exception e) {
             System.out.println("DEU ERRO!!!");
             e.printStackTrace();
             String imgErro = salvarImagem(CAMINHO_ROBO);
@@ -622,7 +625,7 @@ public class NFE {
                 driver.quit();
             }
             mostrarProcesso(null, null, false, "<span style='color:red'>ERRO NA EXECUÇÃO DO ROBOT</span>", null);
-            if(inicializarConexao()){
+            if (inicializarConexao()) {
                 controller.enviarMensagemErroResult("ElaboraNFE", arqErro, imgErro, null);
                 desconectarBD();
             }
@@ -645,7 +648,7 @@ public class NFE {
             dataFim = dataInicio;
         }
 
-        if(!deuErro && inicializarConexao()){
+        if (!deuErro && inicializarConexao()) {
             atualizarAutomacaoLog(244, 282, dataInicio, dataFim, dataMaquina);
             desconectarBD();
         }
