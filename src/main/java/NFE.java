@@ -206,6 +206,22 @@ public class NFE {
             Thread.sleep(500);
             driver.findElement(By.cssSelector("#btn_Tomador_Inscricao_pesquisar")).click();
 
+            if(cnpj.equals("03126940000110")){
+                System.out.println("Trocando cep errado");
+                if(foiEncontradoElementos(driver,By.cssSelector("#Tomador_EnderecoNacional_CEP"))){
+                    driver.findElement(By.cssSelector("#Tomador_EnderecoNacional_CEP")).click();
+                    Thread.sleep(500);
+                    driver.findElement(By.cssSelector("#Tomador_EnderecoNacional_CEP")).clear();
+                    driver.findElement(By.cssSelector("#Tomador_EnderecoNacional_CEP")).sendKeys("39243970");
+                    Thread.sleep(500);
+                    driver.findElement(By.cssSelector("#btn_Tomador_EnderecoNacional_CEP")).click();
+                    Thread.sleep(1000);
+                }else{
+                    System.out.println("Não conseguiu trocar cep");
+                    return false;
+                }
+            }
+
             if (verificarErro()) {
                 System.out.println("CNPJ não encontrado");
                 return false;
